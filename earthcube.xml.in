@@ -1,0 +1,440 @@
+<?xml version="1.0"?>
+<compiz>
+  <plugin name="earthcube" useBcop="true">
+    <_short>Earth Cube</_short>
+    <_long>Displays a rotating Earth inside the desktop cube</_long>
+    <category>Extras</category>
+    <deps>
+      <relation type="after">
+        <plugin>cube</plugin>
+      </relation>
+      <requirement>
+        <plugin>cube</plugin>
+      </requirement>
+    </deps>
+    <options>
+      <option name="texture" type="string">
+        <_short>Earth texture</_short>
+        <_long>Path to an equirectangular (2:1) map of the Earth</_long>
+        <hints>file;image;</hints>
+        <default>.compiz-1/earthcube/data/day.png</default>
+      </option>
+      <option name="speed" type="float">
+        <_short>Rotation speed (deg/s)</_short>
+        <default>5.0</default>
+        <min>0.0</min>
+        <max>90.0</max>
+        <precision>0.5</precision>
+      </option>
+      <option name="radius" type="float">
+        <_short>Earth radius</_short>
+        <default>0.5</default>
+        <min>0.05</min>
+        <max>0.7</max>
+        <precision>0.01</precision>
+      </option>
+      <option name="tilt" type="float">
+        <_short>Axial tilt (degrees)</_short>
+        <_long>Real earth tilt angle is around 23.44 degrees</_long>
+        <default>0</default>
+        <min>0.0</min>
+        <max>90.0</max>
+        <precision>0.1</precision>
+      </option>
+      <option name="longitude" type="float">
+        <_short>Longitude offset (degrees)</_short>
+        <_long>From -180 (west) to 180 (east). Longitude shown at the centre of the Earth when the rotation angle is 0</_long>
+        <default>0.0</default>
+        <min>-180.0</min>
+        <max>180.0</max>
+        <precision>1.0</precision>
+      </option>
+      <option name="follow_camera" type="bool">
+        <_short>Keep the same view when the camera moves</_short>
+        <_long>When enabled the Earth stays fixed on screen and ignores cube rotation and face switching. When disabled it is fixed inside the cube, so rotating the camera shows other sides of it</_long>
+        <default>false</default>
+      </option>
+      <subgroup>
+        <_short>Sun</_short>
+        <option name="sun_lighting" type="bool">
+          <_short>Sun lighting</_short>
+          <_long>Light the Earth and its clouds from where the Sun really is now (from the system clock, in UTC): the night side is dark. The lit side turns with the Earth.</_long>
+          <default>false</default>
+        </option>
+        <option name="sun_reflection" type="bool">
+          <_short>Sun reflection</_short>
+          <_long>With sun lighting, show the reflection of the Sun: a sharp glint over seas and ice (told apart by the color of the map: blue, however dark, or near white) and a wide, faint halo of light around it</_long>
+          <default>true</default>
+        </option>
+        <option name="reflection_strength" type="float">
+          <_short>Sun reflection strength</_short>
+          <default>0.3</default>
+          <min>0.0</min>
+          <max>2.0</max>
+          <precision>0.05</precision>
+        </option>
+      </subgroup>
+      <subgroup>
+        <_short>Night</_short>
+        <option name="ambient_light" type="float">
+          <_short>Night side brightness</_short>
+          <_long>How bright the night side is with sun lighting: 0 is black</_long>
+          <default>0.05</default>
+          <min>0.0</min>
+          <max>1.0</max>
+          <precision>0.05</precision>
+        </option>
+        <option name="night_lights" type="bool">
+          <_short>Night lights</_short>
+          <_long>With sun lighting, show city lights on the night side</_long>
+          <default>true</default>
+        </option>
+        <option name="night_texture" type="string">
+          <_short>Night lights texture</_short>
+          <_long>Path to an equirectangular (2:1) map of the city lights, same orientation as the Earth map</_long>
+          <hints>file;image;</hints>
+          <default>.compiz-1/earthcube/data/night_BlackMarble.png</default>
+        </option>
+      </subgroup>
+      <group>
+        <_short>Weather</_short>
+        <option name="clouds" type="bool">
+          <_short>Show clouds</_short>
+          <_long>Draw a second, slightly larger sphere with a cloud map. It turns with the Earth</_long>
+          <default>true</default>
+        </option>
+        <option name="cloud_download" type="bool">
+          <_short>Show live clouds</_short>
+          <_long>Download a current cloud map in the background and keep it up to date (saved to ~/.compiz-1/earthcube/data/clouds-live.png). The Cloud texture is used until the first download has finished, and whenever this is off</_long>
+          <default>false</default>
+        </option>
+        <option name="temperature" type="bool">
+          <_short>Show live temperature</_short>
+          <_long>Colour the Earth by the current air temperature (2 m above the ground), from the NOAA GFS weather model: purple and blue below freezing, green, yellow, then orange and red in the heat. The data (about 0.5 MB) is downloaded from nomads.ncep.noaa.gov in the background and kept in ~/.compiz-1/earthcube/data/temperature-live.bin. It follows the sun lighting</_long>
+          <default>false</default>
+        </option>
+        <option name="wind" type="bool">
+          <_short>Show live wind</_short>
+          <_long>Colour the Earth by the current wind speed (10 m above the ground), from the NOAA GFS weather model: blue for calm, then teal, green, yellow, orange and red as it strengthens, purple for storms and near white for the strongest. The data (about 1 MB) is downloaded from nomads.ncep.noaa.gov in the background and kept in ~/.compiz-1/earthcube/data/wind-live.bin. It follows the sun lighting</_long>
+          <default>false</default>
+        </option>
+        <option name="wind_particles" type="bool">
+          <_short>Show live wind particles</_short>
+          <_long>Show particles carried by the wind, leaving fading trails. They are drawn at the wind height, over the wind colours when these are shown, and work without them too (over the temperature, for instance). This repaints the screen about 30 times a second while the Earth is visible, and needs framebuffer object support</_long>
+          <default>false</default>
+        </option>
+        <subgroup>
+          <_short>Clouds</_short>
+          <option name="cloud_texture" type="string">
+            <_short>Cloud texture</_short>
+            <_long>Path to an equirectangular (2:1) cloud map, same orientation as the Earth map</_long>
+            <hints>file;image;</hints>
+            <default>.compiz-1/earthcube/data/clouds.png</default>
+          </option>
+          <option name="cloud_use_brightness" type="bool">
+            <_short>Cloud brightness is transparency</_short>
+            <_long>Show white clouds whose opacity follows the brightness of the map. Disable it for a map that already has an alpha channel.</_long>
+            <default>false</default>
+          </option>
+          <option name="cloud_opacity" type="float">
+            <_short>Cloud opacity</_short>
+            <default>0.8</default>
+            <min>0.0</min>
+            <max>1.0</max>
+            <precision>0.05</precision>
+          </option>
+          <option name="cloud_altitude" type="float">
+            <_short>Cloud height (fraction of the Earth radius)</_short>
+            <_long>How much larger than the Earth the cloud sphere is: 0.01 is 1% larger</_long>
+            <default>0.01</default>
+            <min>0.0</min>
+            <max>0.2</max>
+            <precision>0.001</precision>
+          </option>
+          <option name="cloud_url" type="string">
+            <_short>Live clouds URL</_short>
+            <_long>Address of the cloud map to download: an equirectangular (2:1) PNG. The default is the Live Cloud Maps project by Matt Eason (github.com/matteason/live-cloud-maps), updated every 3 hours</_long>
+            <default>https://clouds.matteason.co.uk/images/8192x4096/clouds-alpha.png</default>
+          </option>
+          <option name="cloud_update_interval" type="int">
+            <_short>Live clouds update interval (hours)</_short>
+            <_long>How old the downloaded map may get before a new one is fetched. The default map changes every 3 hours, so a shorter interval would only download the same picture again</_long>
+            <default>3</default>
+            <min>3</min>
+            <max>48</max>
+          </option>
+        </subgroup>
+        <subgroup>
+          <_short>Temperature</_short>
+          <option name="temperature_opacity" type="float">
+            <_short>Temperature opacity</_short>
+            <default>0.6</default>
+            <min>0.0</min>
+            <max>1.0</max>
+            <precision>0.05</precision>
+          </option>
+          <option name="temperature_altitude" type="float">
+            <_short>Temperature height (fraction of the Earth radius)</_short>
+            <_long>How much larger than the Earth the temperature sphere is: 0.02 is 2% larger. Of the clouds, the temperature and the wind, the higher one is drawn on top</_long>
+            <default>0.011</default>
+            <min>0.002</min>
+            <max>0.2</max>
+            <precision>0.001</precision>
+          </option>
+          <option name="temperature_night_brightness" type="float">
+            <_short>Temperature brightness on the night side</_short>
+            <_long>With sun lighting, how bright the temperature colours stay on the night side: 1 is as bright as by day, 0 is black. The Earth itself uses Night side brightness</_long>
+            <default>0.7</default>
+            <min>0.0</min>
+            <max>1.0</max>
+            <precision>0.05</precision>
+          </option>
+          <option name="temperature_update_interval" type="int">
+            <_short>Temperature update interval (hours)</_short>
+            <_long>How old the temperature map may get before a new one is fetched. Each download takes the newest model run, for the hour nearest to now, so an hourly update follows the warming and cooling through the day</_long>
+            <default>1</default>
+            <min>1</min>
+            <max>24</max>
+          </option>
+          <option name="temperature_legend" type="bool">
+            <_short>Show the temperature legend</_short>
+            <_long>Near the side of the screen, a colour bar with the temperatures it stands for, while the temperature is shown. It always faces the viewer and is not darkened by the sun lighting</_long>
+            <default>true</default>
+          </option>
+          <option name="temperature_legend_position" type="int">
+            <_short>Legend position</_short>
+            <default>1</default>
+            <min>0</min>
+            <max>1</max>
+            <desc>
+              <value>0</value>
+              <_name>Left side of the screen</_name>
+            </desc>
+            <desc>
+              <value>1</value>
+              <_name>Right side of the screen</_name>
+            </desc>
+          </option>
+          <option name="temperature_legend_size" type="float">
+            <_short>Legend height (fraction of the screen height)</_short>
+            <default>0.45</default>
+            <min>0.2</min>
+            <max>0.9</max>
+            <precision>0.01</precision>
+          </option>
+          <option name="temperature_legend_offset_x" type="float">
+            <_short>Legend horizontal offset (fraction of the screen width)</_short>
+            <_long>Moves the legend from its place near the side of the screen: positive to the right, negative to the left</_long>
+            <default>0.0</default>
+            <min>-0.5</min>
+            <max>0.5</max>
+            <precision>0.005</precision>
+          </option>
+          <option name="temperature_legend_offset_y" type="float">
+            <_short>Legend vertical offset (fraction of the screen height)</_short>
+            <_long>Moves the legend from the middle of the screen's height: positive up, negative down</_long>
+            <default>0.0</default>
+            <min>-0.5</min>
+            <max>0.5</max>
+            <precision>0.005</precision>
+          </option>
+          <option name="temperature_unit" type="int">
+            <_short>Temperature unit</_short>
+            <default>0</default>
+            <min>0</min>
+            <max>1</max>
+            <desc>
+              <value>0</value>
+              <_name>Degrees Celsius</_name>
+            </desc>
+            <desc>
+              <value>1</value>
+              <_name>Degrees Fahrenheit</_name>
+            </desc>
+          </option>
+        </subgroup>
+        <subgroup>
+          <_short>Wind</_short>
+          <option name="wind_opacity" type="float">
+            <_short>Wind opacity</_short>
+            <default>0.6</default>
+            <min>0.0</min>
+            <max>1.0</max>
+            <precision>0.05</precision>
+          </option>
+          <option name="wind_altitude" type="float">
+            <_short>Wind height (fraction of the Earth radius)</_short>
+            <_long>How much larger than the Earth the wind sphere is: 0.03 is 3% larger. Of the clouds, the temperature and the wind, the higher one is drawn on top</_long>
+            <default>0.012</default>
+            <min>0.002</min>
+            <max>0.2</max>
+            <precision>0.001</precision>
+          </option>
+          <option name="wind_night_brightness" type="float">
+            <_short>Wind brightness on the night side</_short>
+            <_long>With sun lighting, how bright the wind colours stay on the night side: 1 is as bright as by day, 0 is black. The Earth itself uses Night side brightness</_long>
+            <default>0.7</default>
+            <min>0.0</min>
+            <max>1.0</max>
+            <precision>0.05</precision>
+          </option>
+          <option name="wind_update_interval" type="int">
+            <_short>Wind update interval (hours)</_short>
+            <_long>How old the wind map may get before a new one is fetched. It is used by both the wind colours and the particles. Each download takes the newest model run, for the hour nearest to now</_long>
+            <default>1</default>
+            <min>1</min>
+            <max>24</max>
+          </option>
+          <option name="wind_legend" type="bool">
+            <_short>Show the wind legend</_short>
+            <_long>Near the side of the screen, a colour bar with the wind speeds it stands for, while the wind colours are shown. It always faces the viewer and is not darkened by the sun lighting</_long>
+            <default>true</default>
+          </option>
+          <option name="wind_legend_position" type="int">
+            <_short>Wind legend position</_short>
+            <_long>By default on the other side from the temperature legend, so that both can be shown</_long>
+            <default>0</default>
+            <min>0</min>
+            <max>1</max>
+            <desc>
+              <value>0</value>
+              <_name>Left side of the screen</_name>
+            </desc>
+            <desc>
+              <value>1</value>
+              <_name>Right side of the screen</_name>
+            </desc>
+          </option>
+          <option name="wind_legend_size" type="float">
+            <_short>Wind legend height (fraction of the screen height)</_short>
+            <default>0.45</default>
+            <min>0.2</min>
+            <max>0.9</max>
+            <precision>0.01</precision>
+          </option>
+          <option name="wind_legend_offset_x" type="float">
+            <_short>Wind legend horizontal offset (fraction of the screen width)</_short>
+            <_long>Moves the legend from its place near the side of the screen: positive to the right, negative to the left</_long>
+            <default>0.0</default>
+            <min>-0.5</min>
+            <max>0.5</max>
+            <precision>0.005</precision>
+          </option>
+          <option name="wind_legend_offset_y" type="float">
+            <_short>Wind legend vertical offset (fraction of the screen height)</_short>
+            <_long>Moves the legend from the middle of the screen's height: positive up, negative down</_long>
+            <default>0.0</default>
+            <min>-0.5</min>
+            <max>0.5</max>
+            <precision>0.005</precision>
+          </option>
+          <option name="wind_unit" type="int">
+            <_short>Wind speed unit</_short>
+            <default>1</default>
+            <min>0</min>
+            <max>3</max>
+            <desc>
+              <value>0</value>
+              <_name>Metres per second</_name>
+            </desc>
+            <desc>
+              <value>1</value>
+              <_name>Kilometres per hour</_name>
+            </desc>
+            <desc>
+              <value>2</value>
+              <_name>Miles per hour</_name>
+            </desc>
+            <desc>
+              <value>3</value>
+              <_name>Knots</_name>
+            </desc>
+          </option>
+        </subgroup>
+        <subgroup>
+          <_short>Wind particles</_short>
+          <option name="wind_particle_count" type="int">
+            <_short>Number of wind particles</_short>
+            <default>5000</default>
+            <min>500</min>
+            <max>30000</max>
+          </option>
+          <option name="wind_particle_speed" type="float">
+            <_short>Wind animation speed</_short>
+            <_long>How fast the particles move: at 1, a 10 m/s wind carries them 3 degrees a second (real wind is far too slow to be seen)</_long>
+            <default>1.5</default>
+            <min>0.1</min>
+            <max>5.0</max>
+            <precision>0.1</precision>
+          </option>
+          <option name="wind_particle_opacity" type="float">
+            <_short>Wind trails opacity</_short>
+            <default>0.8</default>
+            <min>0.0</min>
+            <max>1.0</max>
+            <precision>0.05</precision>
+          </option>
+          <option name="wind_trail_length" type="float">
+            <_short>Wind trail length (seconds)</_short>
+            <_long>How long the trail a particle leaves behind lasts before it has faded out. Longer trails draw longer streaks along the wind</_long>
+            <default>1.5</default>
+            <min>0.3</min>
+            <max>5.0</max>
+            <precision>0.1</precision>
+          </option>
+        </subgroup>
+      </group>
+      <group>
+        <_short>Debug</_short>
+        <option name="invert_colors" type="bool">
+          <_short>Invert colors</_short>
+          <_long>Draw the Earth and its clouds with inverted colors. With sun lighting it applies to the lit result too: the day side becomes dark, the night side light and the city lights dark</_long>
+          <default>false</default>
+        </option>
+        <option name="offset_x" type="float">
+          <_short>Offset X</_short>
+          <default>0.0</default>
+          <min>-1.0</min>
+          <max>1.0</max>
+          <precision>0.01</precision>
+        </option>
+        <option name="offset_y" type="float">
+          <_short>Offset Y</_short>
+          <default>0.0</default>
+          <min>-1.0</min>
+          <max>1.0</max>
+          <precision>0.01</precision>
+        </option>
+        <option name="offset_z" type="float">
+          <_short>Offset Z (negative = away from the viewer)</_short>
+          <default>0.0</default>
+          <min>-1.0</min>
+          <max>1.0</max>
+          <precision>0.01</precision>
+        </option>
+        <option name="scale_y" type="float">
+          <_short>Vertical stretch (fine tuning)</_short>
+          <_long>The aspect ratio is corrected automatically; use this only if the Earth still looks squashed or elongated</_long>
+          <default>1.0</default>
+          <min>0.2</min>
+          <max>3.0</max>
+          <precision>0.01</precision>
+        </option>
+        <option name="debug_hour_shift" type="int">
+          <_short>Shift hours</_short>
+          <_long>Add this many hours to the current time for the sun lighting, to see the day and night sides at other times of the day</_long>
+          <default>0</default>
+          <min>0</min>
+          <max>23</max>
+        </option>
+        <option name="debug_day_shift" type="int">
+          <_short>Shift days</_short>
+          <_long>Add this many days to the current date for the sun lighting, to see the seasons (the Sun's latitude changes through the year)</_long>
+          <default>0</default>
+          <min>0</min>
+          <max>364</max>
+        </option>
+      </group>
+    </options>
+  </plugin>
+</compiz>
